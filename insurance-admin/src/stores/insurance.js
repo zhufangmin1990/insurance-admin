@@ -11,6 +11,51 @@ export const useInsuranceStore = defineStore('insurance', () => {
   const products = ref([...PRODUCTS])
   const categories = ref([...CATEGORIES])
 
+  // 添加产品
+  function addProduct(product) {
+    const maxId = products.value.reduce((max, p) => Math.max(max, p.id), 0)
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = String(now.getMonth() + 1).padStart(2, '0')
+    const d = String(now.getDate()).padStart(2, '0')
+    products.value.unshift({
+      id: maxId + 1,
+      name: product.name,
+      categoryId: product.categoryId,
+      description: product.description || '',
+      price: product.price,
+      status: product.status || 'offline',
+      saleCount: product.saleCount || 0,
+      createdAt: product.createdAt || `${y}-${m}-${d}`
+    })
+  }
+
+  // 添加险单
+  function addPolicy(policy) {
+    // 生成 id: 取当前最大序号 +1
+    let maxSeq = 0
+    policies.value.forEach(p => {
+      const match = p.id.match(/^P(\d{8})$/)
+      if (match) maxSeq = Math.max(maxSeq, parseInt(match[1], 10))
+    })
+    const seq = String(maxSeq + 1).padStart(8, '0')
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = String(now.getMonth() + 1).padStart(2, '0')
+    const d = String(now.getDate()).padStart(2, '0')
+    policies.value.unshift({
+      id: `P${seq}`,
+      customerId: policy.customerId,
+      productId: policy.productId,
+      policyNo: `INS${y}${m}${d}${seq.slice(-4)}`,
+      status: policy.status || 'active',
+      startDate: policy.startDate,
+      endDate: policy.endDate,
+      premium: policy.premium,
+      insuredAmount: policy.insuredAmount
+    })
+  }
+
   // 上下架切换
   function toggleProductStatus(productId) {
     const product = products.value.find(p => p.id === productId)
@@ -60,7 +105,7 @@ export const useInsuranceStore = defineStore('insurance', () => {
   return {
     products, categories, customers, policies, accidents, claims,
     stats, POLICY_STATUS,
-    toggleProductStatus, getProductsByCategory,
+    addProduct, addPolicy, toggleProductStatus, getProductsByCategory,
     getCategoryName, getProductName, getCustomerName, getPolicyStatusText
   }
 })
